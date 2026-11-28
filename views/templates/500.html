@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}500 — NikahKita{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto text-center py-20">
+    <span class="material-icons text-6xl text-purple-300">error_outline</span>
+    <p class="text-5xl font-extrabold text-purple-700 mt-2">500</p>
+    <h1 class="text-xl font-bold text-gray-800 mt-3">Terjadi kesalahan di server</h1>
+    <p class="text-sm text-gray-500 mt-2">Maaf, ada masalah saat memproses permintaan. Coba lagi beberapa saat.</p>
+    <a href="{{ url_for('dashboard') }}" class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700">
+        <span class="material-icons text-lg">home</span> Kembali ke Dashboard
+    </a>
+</div>
+{% endblock %}

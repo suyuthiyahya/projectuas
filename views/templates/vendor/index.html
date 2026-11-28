@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Data Vendor — NikahKita{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Data Vendor</h1>
+            <p class="text-gray-500 text-sm mt-1">Kelola vendor catering, dekorasi, fotografer & musik</p>
+        </div>
+        <a href="{{ url_for('tambah_vendor') }}"
+           class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white text-sm font-medium
+                  rounded-lg hover:bg-purple-700 transition-colors shadow-sm">
+            <span class="material-icons text-lg">add</span>
+            Tambah Vendor
+        </a>
+    </div>
+
+    <!-- Filter by Category -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ url_for('list_vendor') }}"
+               class="px-4 py-2 rounded-lg text-sm font-medium transition-colors
+                      {% if not kategori_filter %}bg-purple-600 text-white{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+                Semua
+            </a>
+            {% for kat in ['catering', 'dekorasi', 'fotografer', 'musik'] %}
+            <a href="{{ url_for('list_vendor', kategori=kat) }}"
+               class="px-4 py-2 rounded-lg text-sm font-medium transition-colors
+                      {% if kategori_filter == kat %}bg-purple-600 text-white{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+                {{ kat | capitalize }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Vendor Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        {% for vendor in vendors %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <!-- Category Banner -->
+            <div class="h-2
+                {% if vendor.kategori == 'catering' %}bg-orange-500
+                {% elif vendor.kategori == 'dekorasi' %}bg-pink-500
+                {% elif vendor.kategori == 'fotografer' %}bg-blue-500
+                {% elif vendor.kategori == 'musik' %}bg-green-500
+                {% else %}bg-purple-500{% endif %}">
+            </div>
+
+            <div class="p-5">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center
+                            {% if vendor.kategori == 'catering' %}bg-orange-100
+                            {% elif vendor.kategori == 'dekorasi' %}bg-pink-100
+                            {% elif vendor.kategori == 'fotografer' %}bg-blue-100
+                            {% elif vendor.kategori == 'musik' %}bg-green-100
+                            {% else %}bg-purple-100{% endif %}">
+                            <span class="material-icons
+                                {% if vendor.kategori == 'catering' %}text-orange-600
+                                {% elif vendor.kategori == 'dekorasi' %}text-pink-600
+                                {% elif vendor.kategori == 'fotografer' %}text-blue-600
+                                {% elif vendor.kategori == 'musik' %}text-green-600
+                                {% else %}text-purple-600{% endif %}">
+                                {% if vendor.kategori == 'catering' %}restaurant
+                                {% elif vendor.kategori == 'dekorasi' %}palette
+                                {% elif vendor.kategori == 'fotografer' %}camera_alt
+                                {% elif vendor.kategori == 'musik' %}music_note
+                                {% else %}store{% endif %}
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-gray-800">{{ vendor.nama }}</h3>
+                            <p class="text-xs text-gray-400 capitalize">{{ vendor.kategori }}</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold
+                        {% if vendor.status == 'tersedia' %}bg-green-100 text-green-700
+                        {% elif vendor.status == 'booking' %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ vendor.status | capitalize }}
+                    </span>
+                </div>
+
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <span class="material-icons text-gray-400 text-sm">person</span>
+                        {{ vendor.kontak or '-' }}
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <span class="material-icons text-gray-400 text-sm">phone</span>
+                        {{ vendor.no_hp or '-' }}
+                    </div>
+                    <div class="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                        <span class="material-icons text-gray-400 text-sm">payments</span>
+                        {{ vendor.harga | rupiah if vendor.harga else '-' }}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 pt-3 border-t border-gray-100">
+                    <a href="{{ url_for('edit_vendor', id=vendor.id) }}"
+                       class="flex-1 py-2 text-center text-sm font-medium text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors">
+                        Edit
+                    </a>
+                    <button onclick='confirmDelete({{ url_for('hapus_vendor', id=vendor.id)|tojson }}, {{ vendor.nama|tojson }})'
+                            class="flex-1 py-2 text-center text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-xl shadow-sm border border-gray-100 py-12 text-center">
+            <span class="material-icons text-5xl text-gray-300 block mb-3">store</span>
+            <p class="text-gray-400 text-sm">Belum ada data vendor</p>
+            <a href="{{ url_for('tambah_vendor') }}" class="inline-flex items-center gap-1 text-sm text-purple-600 font-medium mt-2 hover:text-purple-700">
+                <span class="material-icons text-sm">add</span> Tambah vendor baru
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-icons text-red-600 text-3xl">warning</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Hapus Vendor?</h3>
+            <p class="text-sm text-gray-500 mt-2">Vendor <strong id="deleteName"></strong> akan dihapus permanen.</p>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeDeleteModal()" class="flex-1 py-2.5 border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50">Batal</button>
+            <form id="deleteForm" method="POST" class="flex-1">
+                <button type="submit" class="w-full py-2.5 bg-red-600 text-white font-medium text-sm rounded-lg hover:bg-red-700">Hapus</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(url, name) {
+    document.getElementById('deleteForm').action = url;
+    document.getElementById('deleteName').textContent = name;
+    const m = document.getElementById('deleteModal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeDeleteModal() {
+    const m = document.getElementById('deleteModal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+}
+</script>
+{% endblock %}

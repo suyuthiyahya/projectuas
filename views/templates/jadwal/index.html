@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Jadwal — NikahKita{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Jadwal & Timeline</h1>
+            <p class="text-gray-500 text-sm mt-1">Rundown acara per wedding, dengan pengingat H-7 dan H-1</p>
+        </div>
+        <a href="{{ url_for('tambah_jadwal') }}"
+           class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors shadow-sm">
+            <span class="material-icons text-lg">add</span> Tambah Jadwal
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+        <form action="{{ url_for('list_jadwal') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
+            <select name="klien_id" data-autosubmit
+                    class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-purple-500 outline-none">
+                <option value="">Semua Klien</option>
+                {% for k in kliens %}
+                <option value="{{ k.id }}" {{ 'selected' if klien_filter == k.id|string }}>{{ k.getNamaLengkap() }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" data-autosubmit
+                    class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-purple-500 outline-none">
+                <option value="">Semua Status</option>
+                {% for st in status_list %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st }}>{{ st | capitalize }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="px-5 py-2.5 bg-gray-800 text-white text-sm font-medium rounded-lg hover:bg-gray-900">Filter</button>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-100">
+        {% for j in jadwals %}
+        <div class="flex items-start gap-4 p-4 hover:bg-gray-50 transition-colors">
+            <div class="w-14 h-14 bg-purple-50 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
+                <span class="text-lg font-bold text-purple-600 leading-none">{{ j.tanggal.strftime('%d') }}</span>
+                <span class="text-[10px] text-purple-400 uppercase">{{ j.tanggal.strftime('%b %Y') }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-sm font-semibold text-gray-800">{{ j.judul }}</p>
+                    {% if j.reminder %}
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">
+                        <span class="material-icons" style="font-size:12px">notifications_active</span> {{ j.reminder }}
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-purple-600 mt-0.5">{{ j.klien_nama }}</p>
+                <p class="text-xs text-gray-500 mt-1">
+                    <span class="material-icons text-xs align-middle">schedule</span> {{ j.waktu or 'TBD' }}
+                    &nbsp;
+                    <span class="material-icons text-xs align-middle">location_on</span> {{ j.lokasi or '-' }}
+                </p>
+            </div>
+            <span class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-xs font-semibold
+                {% if j.status == 'terjadwal' %}bg-blue-100 text-blue-700
+                {% elif j.status == 'selesai' %}bg-green-100 text-green-700
+                {% else %}bg-red-100 text-red-700{% endif %}">{{ j.status | capitalize }}</span>
+            <div class="flex items-center gap-1">
+                <a href="{{ url_for('edit_jadwal', id=j.id) }}" class="p-2 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg" title="Edit">
+                    <span class="material-icons text-lg">edit</span>
+                </a>
+                <button type="button" onclick='confirmDelete({{ url_for('hapus_jadwal', id=j.id)|tojson }}, {{ j.judul|tojson }})'
+                        class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg" title="Hapus">
+                    <span class="material-icons text-lg">delete</span>
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="py-12 text-center">
+            <span class="material-icons text-5xl text-gray-300 block mb-3">event_busy</span>
+            <p class="text-gray-400 text-sm">Belum ada jadwal</p>
+            <a href="{{ url_for('tambah_jadwal') }}" class="inline-flex items-center gap-1 text-sm text-purple-600 font-medium mt-2">
+                <span class="material-icons text-sm">add</span> Tambah jadwal
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% set modal_title = 'Hapus Jadwal?' %}
+{% include 'partials/delete_modal.html' %}
+{% endblock %}

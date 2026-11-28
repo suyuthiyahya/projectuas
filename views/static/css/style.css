@@ -1,0 +1,10 @@
+/* views/static/css/style.css -- pelengkap Tailwind */
+.material-icons { vertical-align: middle; user-select: none; }
+
+/* Cetak invoice / laporan: sembunyikan sidebar, navbar, tombol */
+@media print {
+  aside, header, #sidebar-overlay, .no-print, .flash-message { display: none !important; }
+  body, main { background: #fff !important; overflow: visible !important; }
+  .h-screen, .overflow-hidden, .overflow-y-auto { height: auto !important; overflow: visible !important; }
+  .shadow-sm, .shadow { box-shadow: none !important; }
+}

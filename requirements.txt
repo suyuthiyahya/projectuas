@@ -1,0 +1,5 @@
+flask
+supabase
+fpdf2
+python-dotenv
+pytest

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if pembayaran else 'Catat' }} Pembayaran — NikahKita{% endblock %}
+
+{% block content %}
+{% set d = form or pembayaran or {} %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <div class="flex items-center gap-4">
+        <a href="{{ url_for('list_pembayaran') }}" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg"><span class="material-icons">arrow_back</span></a>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">{{ 'Edit' if pembayaran else 'Catat' }} Pembayaran</h1>
+            <p class="text-gray-500 text-sm mt-1">
+                {% if pembayaran %}Invoice {{ pembayaran.nomor_invoice }}{% else %}Nomor invoice dibuat otomatis{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('edit_pembayaran', id=pembayaran.id) if pembayaran else url_for('tambah_pembayaran') }}" method="POST" data-loading
+          class="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-100">
+        <div class="p-6 space-y-5">
+            <div>
+                <label for="klien_id" class="block text-sm font-medium text-gray-700 mb-1.5">Klien <span class="text-red-500">*</span></label>
+                <select id="klien_id" name="klien_id" required
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    <option value="">-- Pilih Klien --</option>
+                    {% for k in kliens %}
+                    <option value="{{ k.id }}" {{ 'selected' if d.klien_id|string == k.id|string }}>{{ k.getNamaLengkap() }}{{ ' — ' ~ k.paket_nama if k.paket_nama }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label for="jenis" class="block text-sm font-medium text-gray-700 mb-1.5">Jenis <span class="text-red-500">*</span></label>
+                    <select id="jenis" name="jenis" required
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-purple-500 outline-none">
+                        {% for j in jenis_list %}
+                        <option value="{{ j }}" {{ 'selected' if d.jenis == j }}>{{ j | upper }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700 mb-1.5">Status</label>
+                    <select id="status" name="status"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-purple-500 outline-none">
+                        <option value="pending" {{ 'selected' if d.status != 'lunas' }}>Pending (belum diterima)</option>
+                        <option value="lunas" {{ 'selected' if d.status == 'lunas' }}>Diterima</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                    <label for="jumlah" class="block text-sm font-medium text-gray-700 mb-1.5">Jumlah (Rp) <span class="text-red-500">*</span></label>
+                    <input type="text" inputmode="numeric" id="jumlah" name="jumlah" required data-rupiah
+                           value="{{ d.jumlah | int if d.jumlah else '' }}"
+                           placeholder="0"
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                    <p id="hintDP" class="text-xs text-gray-400 mt-1"></p>
+                </div>
+                <div>
+                    <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal</label>
+                    <input type="date" id="tanggal" name="tanggal" value="{{ d.tanggal if d.tanggal is not none else '' }}"
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+            </div>
+            <div>
+                <label for="catatan" class="block text-sm font-medium text-gray-700 mb-1.5">Catatan</label>
+                <textarea id="catatan" name="catatan" rows="2"
+                          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 outline-none resize-none">{{ d.catatan or '' }}</textarea>
+            </div>
+        </div>
+        <div class="p-6 bg-gray-50 flex flex-col sm:flex-row gap-3 justify-end rounded-b-xl">
+            <a href="{{ url_for('list_pembayaran') }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-100 text-center">Batal</a>
+            <button type="submit" class="px-6 py-2.5 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 shadow-sm inline-flex items-center justify-center gap-2">
+                <span class="material-icons text-lg">save</span> {{ 'Simpan Perubahan' if pembayaran else 'Simpan Pembayaran' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Harga paket per klien, dipakai untuk saran nominal DP 30%
+const hargaPaket = { {% for k in kliens %}{{ k.id }}: {{ k.paket_harga or 0 }}{{ ',' if not loop.last }}{% endfor %} };
+</script>
+{% endblock %}
